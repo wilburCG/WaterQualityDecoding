@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { wgs84ToGcj02 } from "@/lib/coord";
+// 注意：库内坐标一律为 GCJ-02（与高德底图同坐标系），直接上图，禁止再做 WGS→GCJ 转换。
 
 export type SiteGroup = {
   key: string;
@@ -26,10 +26,9 @@ const GRADE_HEX: Record<number, string> = {
 
 const GRADE_LABEL = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "劣Ⅴ"];
 
-/** WGS-84 点位转 GCJ-02（高德底图坐标）。 */
+/** 库内点位即 GCJ-02，直接使用。 */
 function toMapPoint(g: SiteGroup): L.LatLng {
-  const [lng, lat] = wgs84ToGcj02(g.lng, g.lat);
-  return L.latLng(lat, lng);
+  return L.latLng(g.lat, g.lng);
 }
 
 export default function LeafletMap({ groups, focus }: {
@@ -44,12 +43,11 @@ export default function LeafletMap({ groups, focus }: {
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    // 初始中心也转成 GCJ-02
-    const [cLng, cLat] = wgs84ToGcj02(121.52, 31.15);
+    // 默认中心：上海三林塘 / 同汾泾片区（GCJ-02）
     const map = L.map(containerRef.current, {
       zoomControl: true,
       attributionControl: true,
-    }).setView([cLat, cLng], 13);
+    }).setView([31.15, 121.52], 13);
 
     // 高德矢量底图（无需 Key，国内直连；坐标 GCJ-02）
     const gaode = L.tileLayer(

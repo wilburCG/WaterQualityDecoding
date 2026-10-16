@@ -1,11 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import ReportView from "@/components/ReportView";
 import FileExtract from "@/components/FileExtract";
 import CompareCard from "@/components/CompareCard";
+
+// Leaflet 依赖 window，仅客户端加载
+const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
+  ssr: false,
+  loading: () => (
+    <div className="mt-2 flex h-56 items-center justify-center rounded-lg border border-slate-300 text-xs text-slate-400">
+      地图加载中…
+    </div>
+  ),
+});
 import { METHOD_LEVELS, type GradeResponse } from "@/lib/types";
 import { apiFetch, useAuth } from "@/lib/auth";
 
@@ -176,7 +187,7 @@ export default function DecodePage() {
             </select>
           </label>
           <label className="text-sm">
-            <span className="text-slate-600">经度 lng（新点位必填）</span>
+            <span className="text-slate-600">经度 lng（高德坐标，新点位必填）</span>
             <input
               type="number"
               step="0.000001"
@@ -187,7 +198,7 @@ export default function DecodePage() {
             />
           </label>
           <label className="text-sm">
-            <span className="text-slate-600">纬度 lat（新点位必填）</span>
+            <span className="text-slate-600">纬度 lat（高德坐标，新点位必填）</span>
             <input
               type="number"
               step="0.000001"
@@ -198,6 +209,8 @@ export default function DecodePage() {
             />
           </label>
         </div>
+
+        <LocationPicker lng={lng} lat={lat} onPick={(g, q) => { setLng(g); setLat(q); }} />
 
         <label className="mt-3 flex items-center gap-2 text-xs text-slate-500">
           <input type="checkbox" checked={fuzzy} onChange={(e) => setFuzzy(e.target.checked)} />
