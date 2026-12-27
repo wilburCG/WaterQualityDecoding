@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import router
+from app.archive_api import router as archive_router
 from app.admin_api import router as admin_router
 from app.ask_api import router as ask_router
 from app.auth_api import router as auth_router
@@ -23,6 +24,7 @@ app.add_middleware(
 )
 
 app.include_router(router)
+app.include_router(archive_router)
 app.include_router(auth_router)
 app.include_router(ask_router)
 app.include_router(admin_router)

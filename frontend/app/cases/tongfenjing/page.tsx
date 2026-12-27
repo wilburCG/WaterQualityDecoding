@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GRADE_COLORS } from "@/lib/types";
 
@@ -51,6 +52,10 @@ export default function CasePage() {
         <h1 className="mt-2 text-2xl font-bold text-slate-800">{n.title}</h1>
         <p className="mt-2 text-sm text-slate-500">{n.river}</p>
         <p className="mt-1 text-xs text-slate-400">公民科学参与者：{n.authors}（隐名）</p>
+        <Link href="/ct"
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0b3d66] to-[#12939a] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:opacity-90">
+           进入「小河 CT 数字档案」：昼夜曲线 · pH 剖面 · AI 诊断官 · What-if 模拟 →
+        </Link>
         <p className="mt-4 text-sm leading-7 text-slate-600">{n.intro}</p>
       </header>
 

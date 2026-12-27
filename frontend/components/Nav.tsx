@@ -9,6 +9,7 @@ const links = [
   { href: "/", label: "首页" },
   { href: "/decode", label: "报告解码" },
   { href: "/indicators", label: "指标百科" },
+  { href: "/ct", label: "小河CT档案" },
   { href: "/cases/tongfenjing", label: "案例：同汾泾" },
   { href: "/map", label: "河流地图" },
   { href: "/ask", label: "知识问答" },

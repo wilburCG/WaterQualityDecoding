@@ -9,9 +9,8 @@ __pycache__/
 .env
 .env.local
 
-# 含未成年人信息的原始报告（仅本地保留，不进公开仓库）
-assets/river-report-2026-10-08.docx
-assets/report.txt
+# 课题报告原件与提取文本（含学生/学校信息，仅本地保留，不进公开仓库）
+/assets/
 
 # 系统
 .DS_Store
