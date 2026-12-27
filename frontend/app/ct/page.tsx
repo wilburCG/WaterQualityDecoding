@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { DiurnalChart, DepthProfileChart, TransectChart } from "@/components/ct/charts";
+import { DiurnalChart, DepthProfileChart, PhSummaryChart, TransectChart } from "@/components/ct/charts";
 import DiagnosisCards, { Finding } from "@/components/ct/DiagnosisCards";
 import WhatIfLab from "@/components/ct/WhatIfLab";
 
@@ -137,6 +137,7 @@ export default function RiverCTPage() {
           ))}
         </div>
         <DepthProfileChart rows={d.ph_profiles} depths={d.depths} />
+        <PhSummaryChart rows={d.ph_profiles} depths={d.depths} />
       </section>
 
       {/* ---------- 沿程化学 ---------- */}
