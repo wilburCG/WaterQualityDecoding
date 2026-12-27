@@ -26,13 +26,13 @@ INDICATORS = [
     ("tn", "总氮", "mg/L", "le"),
 ]
 
-# 点位坐标为浦三路附近近似值（M1 示意，M2 上图前用实测 GPS 校正）
+# 同汾泾点位坐标（GCJ-02）：2026-10-17 按实地地标校正（高德底图取点）
+# 上游：浦发博园小区东北角；中游：永泰路×浦三路交汇点；下游：外环线（S20）南侧河道
 SITES = [
     # name, river, lng, lat
-    ("同汾泾-上游", "同汾泾", 121.5180, 31.1430),
-    ("同汾泾-中游", "同汾泾", 121.5200, 31.1520),
-    ("同汾泾-下游", "同汾泾", 121.5230, 31.1610),
-    ("三林塘港（同汾泾上游来水）", "三林塘港", 121.5130, 31.1380),
+    ("同汾泾-上游", "同汾泾", 121.5354, 31.1526),
+    ("同汾泾-中游", "同汾泾", 121.5410, 31.1467),
+    ("同汾泾-下游", "同汾泾", 121.5441, 31.1396),
 ]
 
 # (site index, sampled_at, {indicator: value}, method_note)
@@ -45,9 +45,6 @@ SAMPLES = [
      "黑灯实验室全自动分析仪（上海市环境监测中心）"),
     (2, datetime(2026, 8, 2, 9, 0, tzinfo=timezone.utc),
      {"tp": 0.08, "tn": 0.90, "nh3n": 0.28, "codmn": 4.14},
-     "黑灯实验室全自动分析仪（上海市环境监测中心）"),
-    (3, datetime(2026, 8, 5, 16, 30, tzinfo=timezone.utc),
-     {"tp": 0.20, "tn": 1.84, "codmn": 5.84},
      "黑灯实验室全自动分析仪（上海市环境监测中心）"),
     (0, datetime(2026, 8, 5, 16, 30, tzinfo=timezone.utc),
      {"tp": 0.20, "tn": 2.09, "codmn": 6.17},
@@ -95,6 +92,8 @@ def run() -> None:
                 existing = Site(name=name, river=river, lng=lng, lat=lat)
                 db.add(existing)
                 db.flush()
+            else:
+                existing.river, existing.lng, existing.lat = river, lng, lat
             site_ids[idx] = existing.id
 
         # 检测分享：删除旧的案例数据后重建

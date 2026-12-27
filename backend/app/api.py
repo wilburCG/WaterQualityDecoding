@@ -314,7 +314,7 @@ def tongfenjing_case():
         stmt = (
             select(Sample)
             .join(Site, Site.id == Sample.site_id)
-            .where(Site.river.in_(["同汾泾", "三林塘港"]))
+            .where(Site.river == "同汾泾")
             .options(selectinload(Sample.site), selectinload(Sample.measurements))
             .order_by(Sample.sampled_at)
         )

@@ -42,6 +42,7 @@ services:
       context: ./frontend
       args:
         INTERNAL_API_ORIGIN: http://wqd-backend:8000
+        NEXT_PUBLIC_AMAP_KEY: ${NEXT_PUBLIC_AMAP_KEY:-}
     ports:
       - "127.0.0.1:3000:3000"
       - "127.0.0.1:3003:3000"

@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { useEffect, useRef, useState } from "react";
+import { loadAMap } from "@/lib/amap";
 
 /**
- * 报告解码页的点位点选器。
- * 底图为高德栅格瓦片（GCJ-02，免 Key），点击地图回填经纬度；
- * 手工修改经纬度输入框时标记同步移动。全链路坐标均为 GCJ-02。
+ * 报告解码页的点位点选器（高德官方 JS API）。
+ * 点击地图回填 GCJ-02 经纬度；手输坐标时标记同步移动。全链路 GCJ-02。
  */
 export default function LocationPicker({
   lng,
@@ -19,8 +17,12 @@ export default function LocationPicker({
   onPick: (lng: string, lat: string) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const markerRef = useRef<L.Marker | null>(null);
+  const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
+  const AMapRef = useRef<any>(null);
+  const onPickRef = useRef(onPick);
+  onPickRef.current = onPick;
+  const [failed, setFailed] = useState<string | null>(null);
 
   const lngNum = Number(lng);
   const latNum = Number(lat);
@@ -36,43 +38,43 @@ export default function LocationPicker({
 
   // 初始化（只一次）
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const map = L.map(containerRef.current, {
-      zoomControl: true,
-      attributionControl: true,
-    }).setView([31.15, 121.52], 14);
-
-    L.tileLayer(
-      "https://webrd{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
-      {
-        subdomains: ["01", "02", "03", "04"],
-        maxZoom: 18,
-        attribution: "&copy; 高德地图",
-      },
-    ).addTo(map);
-
-    map.on("click", (e: L.LeafletMouseEvent) => {
-      onPick(e.latlng.lng.toFixed(6), e.latlng.lat.toFixed(6));
-    });
-
-    mapRef.current = map;
-    setTimeout(() => map.invalidateSize(), 200);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let alive = true;
+    loadAMap()
+      .then((AMap) => {
+        if (!alive || !containerRef.current || mapRef.current) return;
+        AMapRef.current = AMap;
+        const initialCenter: [number, number] = [121.52, 31.15];
+        const map = new AMap.Map(containerRef.current, {
+          zoom: 14,
+          center: initialCenter,
+          viewMode: "2D",
+        });
+        map.on("click", (e: any) => {
+          onPickRef.current(e.lnglat.getLng().toFixed(6), e.lnglat.getLat().toFixed(6));
+        });
+        mapRef.current = map;
+      })
+      .catch((e) => alive && setFailed(e.message || "地图加载失败"));
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  // 外部（点选或手输）坐标变化 → 更新标记
+  // 外部（点选或手输）坐标变化 → 更新标记并居中
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    const AMap = AMapRef.current;
+    if (!map || !AMap) return;
     if (valid) {
-      const pos = L.latLng(latNum, lngNum);
+      const pos: [number, number] = [lngNum, latNum];
       if (markerRef.current) {
-        markerRef.current.setLatLng(pos);
+        markerRef.current.setPosition(pos);
       } else {
-        markerRef.current = L.marker(pos).addTo(map);
+        markerRef.current = new AMap.Marker({ position: pos });
+        map.add(markerRef.current);
       }
     } else if (markerRef.current) {
-      map.removeLayer(markerRef.current);
+      map.remove(markerRef.current);
       markerRef.current = null;
     }
   }, [valid, lngNum, latNum]);
@@ -81,10 +83,16 @@ export default function LocationPicker({
     <div className="mt-2">
       <div
         ref={containerRef}
-        className="h-56 w-full overflow-hidden rounded-lg border border-slate-300"
-      />
+        className="relative h-56 w-full overflow-hidden rounded-lg border border-slate-300"
+      >
+        {failed && (
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-50 text-xs text-slate-400">
+            地图加载失败：{failed}
+          </div>
+        )}
+      </div>
       <p className="mt-1 text-xs text-slate-400">
-        点击地图自动填入坐标（高德 GCJ-02 坐标系，与底图一致；也可直接在上方粘贴高德地图查到的经纬度）
+        点击地图自动填入坐标（高德 GCJ-02，与底图一致；也可直接粘贴高德地图查到的经纬度）
       </p>
     </div>
   );
