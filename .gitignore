@@ -12,5 +12,9 @@ __pycache__/
 # 课题报告原件与提取文本（含学生/学校信息，仅本地保留，不进公开仓库）
 /assets/
 
+# 生成的报告成品（含课题全文，不进公开仓库）；保留 build_report.py 与 figures/
+docs/report-20261227/*.docx
+docs/report-20261227/*.pdf
+
 # 系统
 .DS_Store
