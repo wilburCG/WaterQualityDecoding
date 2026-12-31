@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DiurnalChart, DepthProfileChart, PhSummaryChart, TransectChart } from "@/components/ct/charts";
+import WaterColumnTheater from "@/components/ct/WaterColumnTheater";
+import RiverCorridor from "@/components/ct/RiverCorridor";
 import DiagnosisCards, { Finding } from "@/components/ct/DiagnosisCards";
 import WhatIfLab from "@/components/ct/WhatIfLab";
 
@@ -108,20 +110,39 @@ export default function RiverCTPage() {
         </ol>
       </section>
 
-      {/* ---------- 昼夜曲线 ---------- */}
+      {/* ---------- CT 动态影像馆（动画主表达） ---------- */}
+      <section id="ct-theater" className="space-y-4 scroll-mt-20">
+        <h2 className="text-lg font-bold text-slate-800">🎬 CT 动态影像馆：让实测数据「动」起来</h2>
+        <p className="text-[13px] leading-7 text-slate-600">
+          像医生拖动 CT 胶片一样，我们把课题的三维数据做成两个可播放的影像：
+          「水体切片剧场」按时间播放水温与溶解氧在不同深度的连续色场，直观看清白天热分层、
+          夜间混合与溶解氧崩塌；「河流长廊剧场」让氮、磷和有机物指标沿来水→上游→中游→下游
+          立体生长并自动轮播，读出河流自净削减。动画帧间为线性插值演示，所有原始数值均可在
+          下方折叠的精确图表与报告原图中核对。
+        </p>
+        <WaterColumnTheater times={d.diurnal.times} tempSeries={d.diurnal.temp} doSeries={d.diurnal.do} />
+        <RiverCorridor rounds={d.chem_rounds} indicators={CHEM_INDICATORS} />
+      </section>
+
+      {/* ---------- 昼夜曲线（精确审计视图） ---------- */}
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-800"> 浑浊密码之一：昼夜分层与混合</h2>
+        <h2 className="text-lg font-bold text-slate-800"> 浑浊密码之一：昼夜分层与混合（精确数据视图）</h2>
         <p className="text-[13px] leading-7 text-slate-600">
           报告图 3、图 4 原始图表数据 1:1 重建（10/15/17/20 时四个时刻 × 四个深度，并非逐时连续监测）。
           白天表层升温、光合作用产氧，DO 与水温出现明显垂向分层；日落后 DO 迅速崩塌、20 时全柱水温均一，
           分层破坏、上下混合，底层悬浮物与污染物随水上浮——这就是夜间河水变浑浊的物理机制。
         </p>
-        <div className="grid gap-4 xl:grid-cols-2">
-          <DiurnalChart title="溶解氧 DO 昼夜变化（报告图 3）" unit="mg/L"
-            times={d.diurnal.times} series={d.diurnal.do} annotateSurface />
-          <DiurnalChart title="水温昼夜分层变化（报告图 4）" unit="℃"
-            times={d.diurnal.times} series={d.diurnal.temp} />
-        </div>
+        <details className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 [&_summary]:cursor-pointer">
+          <summary className="text-[13px] font-bold text-[#0b3d66]">
+            📈 展开与报告图 3、图 4 同源的精确折线图（数据核对 / 审计用）
+          </summary>
+          <div className="mt-3 grid gap-4 xl:grid-cols-2">
+            <DiurnalChart title="溶解氧 DO 昼夜变化（报告图 3）" unit="mg/L"
+              times={d.diurnal.times} series={d.diurnal.do} annotateSurface />
+            <DiurnalChart title="水温昼夜分层变化（报告图 4）" unit="℃"
+              times={d.diurnal.times} series={d.diurnal.temp} />
+          </div>
+        </details>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { k: "DO 表层昼夜极差", v: `${d.stats.do.surface_swing} mg/L`, sub: "9.14 → 0.25（报告图3）" },
@@ -140,26 +161,37 @@ export default function RiverCTPage() {
         <PhSummaryChart rows={d.ph_profiles} depths={d.depths} />
       </section>
 
-      {/* ---------- 沿程化学 ---------- */}
+      {/* ---------- 沿程化学（精确审计视图；动画主表达见上方河流长廊剧场） ---------- */}
       <section className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-800"> 浑浊密码之二：氮磷沿程变化与河流自净</h2>
-        <div className="flex flex-wrap gap-2">
-          {d.chem_rounds.map((r) => (
-            <button key={r.id} type="button" onClick={() => setRoundId(r.id)}
-              className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition ${roundId === r.id ? "bg-brand text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-brand/40"}`}>
-              {r.date} {r.id === "r2" ? "（4 断面）" : "（3 断面）"}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {CHEM_INDICATORS.map((i) => (
-            <button key={i.code} type="button" onClick={() => setIndCode(i.code)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${indCode === i.code ? "bg-[#0b3d66] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-              {i.name}
-            </button>
-          ))}
-        </div>
-        <TransectChart round={round} indicator={indicator.code} unit={indicator.unit} limits={indicator.limits} />
+        <h2 className="text-lg font-bold text-slate-800"> 浑浊密码之二：氮磷沿程变化与河流自净（精确数据视图）</h2>
+        <p className="text-[13px] leading-7 text-slate-600">
+          氮、磷与有机物沿程变化的动态影像已在上方「🎬 河流长廊剧场」中自动播放；
+          下方保留可切换轮次与指标的精确柱状图，叠加 GB 3838-2002 限值虚线，供答辩核对与审计。
+        </p>
+        <details className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 [&_summary]:cursor-pointer">
+          <summary className="text-[13px] font-bold text-[#0b3d66]">
+            📊 展开精确柱状图与 GB 3838 限值线（自选轮次 / 指标）
+          </summary>
+          <div className="mt-3 space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {d.chem_rounds.map((r) => (
+                <button key={r.id} type="button" onClick={() => setRoundId(r.id)}
+                  className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition ${roundId === r.id ? "bg-brand text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-brand/40"}`}>
+                  {r.date} {r.id === "r2" ? "（4 断面）" : "（3 断面）"}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {CHEM_INDICATORS.map((i) => (
+                <button key={i.code} type="button" onClick={() => setIndCode(i.code)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${indCode === i.code ? "bg-[#0b3d66] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                  {i.name}
+                </button>
+              ))}
+            </div>
+            <TransectChart round={round} indicator={indicator.code} unit={indicator.unit} limits={indicator.limits} />
+          </div>
+        </details>
       </section>
 
       {/* ---------- 诊断官 ---------- */}
